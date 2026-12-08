@@ -77,6 +77,10 @@ socket on a background thread.
 if client.is_feature_enabled("new-checkout"):
     ...
 
+# With targeting rules (tenants, users, percentage rollouts, ...)
+if client.is_feature_enabled("new-checkout", {"tenantId": "globex", "userId": "u-42"}):
+    ...
+
 # The full flag, including targeting conditions
 flag = client.get_flag("new-checkout")
 

@@ -94,6 +94,14 @@ if client.IsEnabled("new-checkout") {
 	// ...
 }
 
+// With targeting rules (tenants, users, percentage rollouts, …)
+if client.IsEnabledFor("new-checkout", flagpole.EvalContext{
+	"tenantId": acct.TenantID,
+	"userId":   user.ID,
+}) {
+	// ...
+}
+
 flag, ok := client.Flag("new-checkout")   // the full flag + whether it was found
 all := client.AllFlags()                  // map[string]FeatureFlag (a copy)
 ```
@@ -172,6 +180,16 @@ alice, and the stdlib mux.
 
 `WithEnvironments` is a **filter** — it controls which flags are loaded and how
 `IsEnabled` evaluates targeting. A flag with no environments always applies.
+
+### Targeting rules
+
+`IsEnabledFor(name, ctx)` applies the flag's targeting rules to an `EvalContext`
+(a `map[string]any`). Recognized keys: `tenantId`, `userId`, `email`,
+`userType`, `country`, `region`, `browser`, `os`, `version` and `mobile`
+(bool). Rules are evaluated locally against the cached flags, with no network
+call. `IsEnabled(name)` is `IsEnabledFor(name, nil)`, so a flag whose rules need a
+tenant or user is off without context. See
+[How targeting rules work](../concepts#how-targeting-rules-work).
 
 ### Backend host
 

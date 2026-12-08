@@ -30,20 +30,33 @@ If all your customers use the same running app, **use one project for the app** 
 
 Don't create a project per customer here. Every flag would then exist once per customer, and turning a feature on everywhere would mean flipping it in every project.
 
-To roll a feature out to specific customers, add a **User** targeting rule to the flag. There's no dedicated tenant field yet, so set the **user type** to your tenant ID, and send that from your server SDK:
+To turn a feature on for specific customers:
+
+1. On the flag, add a **User targeting** rule and list the customers under **Tenants**, e.g. `globex; initech`.
+2. Pass `tenantId` in the context when you check the flag:
 
 ```js
 // Node.js
 const enabled = await client.isFeatureEnabled('new-checkout', {
+  tenantId: user.tenantId, // e.g. "globex"
   userId: user.id,
-  userType: user.tenantId, // e.g. "globex"
 })
 ```
 
-Then, on the flag, target user type `globex` (or several tenants). The **email domain** rule also works if each customer's users share a company domain.
+```python
+# Python
+enabled = client.is_feature_enabled("new-checkout", {"tenantId": user.tenant_id, "userId": user.id})
+```
+
+```go
+// Go
+enabled := client.IsEnabledFor("new-checkout", flagpole.EvalContext{"tenantId": acct.TenantID, "userId": user.ID})
+```
+
+To roll out gradually *across* customers instead, add a **Percentage** rule with attribute `tenantId`. Every user of a customer then gets the same answer, and raising the percentage brings in more customers.
 
 :::note
-Targeting rules are evaluated by the server SDKs. The browser and mobile SDKs currently read only a flag's on/off state. For per-customer features in the browser, evaluate the flag on your server and pass the result to the frontend.
+Targeting rules, including Tenants, are applied by the Node.js, Python and Go SDKs today. The other server SDKs and the browser and mobile SDKs check only on/off and environments. For per-customer features in the browser, evaluate the flag on your server and pass the result to the frontend. See [How targeting rules work](concepts#how-targeting-rules-work).
 :::
 
 ## Each customer has its own deployment

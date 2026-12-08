@@ -75,7 +75,7 @@ Then turn the flag on in the dashboard. Connected apps pick up the change within
    - The flag's main switch must be on.
    - The flag must be available in the environment your SDK uses. Compare the flag's **environments** with the `environments` you pass to the SDK.
    - The name in code must match the flag's name exactly.
-   - Targeting rules are evaluated by the server SDKs. Browser and mobile SDKs read only the on/off state.
+   - If the flag has targeting rules, the context you pass must match them. For example, a Tenants rule needs `tenantId` in the context. Rules are applied by the Node.js, Python and Go SDKs. See [How targeting rules work](concepts#how-targeting-rules-work).
 
 3. **Provider missing (React, Vue, Angular)**
 
