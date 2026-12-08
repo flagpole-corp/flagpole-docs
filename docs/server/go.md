@@ -178,6 +178,10 @@ alice, and the stdlib mux.
 
 ### Environments
 
+:::info Environment API keys
+Each environment has its own API key, and **the key decides the environment**. This SDK reads the key's environment from the API and uses it instead of `WithEnvironments`. It only matters for legacy project-wide keys, or for SDK versions without environment-key support. See [Concepts › API keys](../concepts#api-keys).
+:::
+
 `WithEnvironments` is a **filter** — it controls which flags are loaded and how
 `IsEnabled` evaluates targeting. A flag with no environments always applies.
 

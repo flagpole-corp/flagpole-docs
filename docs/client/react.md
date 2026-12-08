@@ -130,6 +130,10 @@ The main provider component that manages feature flag state and WebSocket connec
 | `environments` | string[]  | ❌       | All environments | Array of environments to load flags from |
 | `children`     | ReactNode | ✅       | -                | Your application components              |
 
+:::info Environment API keys
+Each environment has its own API key, and **the key decides the environment**. This SDK reads the key's environment from the API and uses it instead of the `environments` prop. It only matters for legacy project-wide keys, or for SDK versions without environment-key support. See [Concepts › API keys](../concepts#api-keys).
+:::
+
 #### Example
 
 ```typescript

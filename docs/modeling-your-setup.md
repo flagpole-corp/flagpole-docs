@@ -20,9 +20,9 @@ Flagpole gives you three building blocks: **projects**, **environments** and **t
 
 ## One project per app or service
 
-This is the default. Each app or service that's deployed on its own gets its own project, its own flags and its own API key.
+This is the default. Each app or service that's deployed on its own gets its own project, its own flags and its own API keys (one per environment).
 
-Two apps that always ship together, like a web frontend and its backend-for-frontend, can share one project and one key. Then a flag like `new-checkout` means the same thing on both sides.
+Two apps that always ship together, like a web frontend and its backend-for-frontend, can share one project and its keys. Then a flag like `new-checkout` means the same thing on both sides.
 
 ## Many customers, one deployment (multi-tenant SaaS)
 
@@ -65,21 +65,23 @@ If every customer runs a separate install, such as a dedicated cluster, an on-pr
 
 **A. One project per customer**, e.g. `customer-globex` and `customer-initech`.
 
-- Each customer gets its own flags and its own API key, which keeps them fully isolated.
+- Each customer gets its own flags and its own API keys, which keeps them fully isolated.
 - Best when different teams manage different customers, or customers need strict separation.
 - The trade-off: a flag that every customer needs has to be created in each project.
 
 **B. One project, one environment per customer**, e.g. environments `globex` and `initech` in project `platform`.
 
 - There's one list of flags, and each flag's **environments** decide which customers it's available to.
-- Each install's SDK names its own environment:
+- Each install gets **its environment's API key**, and the key decides the environment, so an install only ever reads its own customer's flags:
 
-  ```js
-  new FlagpoleClient({ apiKey: process.env.FLAGPOLE_API_KEY, environments: ['globex'] })
+  ```bash
+  # Globex's install
+  FLAGPOLE_API_KEY=fp_live_…   # the "globex" environment key
   ```
 
 - Best when one team ships the same code to every customer and wants one place to manage flags.
-- All customers share the project's API key, and a flag's on/off switch is shared across its environments. To change a feature for one customer, add that customer's environment to the flag or remove it.
+- Each customer's key can be rotated or revoked without touching the others. Mark a customer's environment **protected** if only owners and admins should manage its key.
+- A flag's on/off switch is shared across its environments. To change a feature for one customer, add that customer's environment to the flag or remove it.
 
 ## Things to avoid
 
@@ -90,5 +92,7 @@ If every customer runs a separate install, such as a dedicated cluster, an on-pr
 ## Still unsure?
 
 Start with one project per app. You can add environments and targeting rules at any time without changing your code. Splitting into more projects later only means handing new API keys to those apps.
+
+Still on a project-wide key? See [Moving to environment keys](moving-to-environment-keys).
 
 Questions about your setup: support@useflagpole.dev
