@@ -818,12 +818,16 @@ interface FeatureFlag {
 
 interface EvaluationContext {
   userId?: string;
+  tenantId?: string; // matched by "Tenants" in user targeting rules
   userType?: string;
   email?: string;
-  country?: string;
+  country?: string; // ISO 3166-1 alpha-2, e.g. "BR"
+  region?: string;
   browser?: string;
   os?: string;
-  [key: string]: any; // Custom attributes
+  version?: string;
+  mobile?: boolean;
+  [key: string]: any; // Custom attributes, usable as a percentage bucketing key
 }
 
 interface Logger {

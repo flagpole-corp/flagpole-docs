@@ -67,7 +67,31 @@ const isEnabled = useFeatureFlag('new-checkout')
 - **Name**: the key your code uses. Letters, numbers, `-` and `_` only, and unique within the project. Keep it stable, since renaming it means changing your code.
 - **On/off**: the main switch. When it's off, the flag is off for everyone. Changes reach connected apps within seconds, with no redeploy.
 - **Environments**: where the flag is available (see above).
-- **Targeting rules** (optional): conditions such as a percentage rollout, specific users or email domains, countries, devices or a time window, combined with AND/OR. Targeting rules are evaluated by the server SDKs. The browser and mobile SDKs currently read only the on/off state.
+- **Targeting rules** (optional): conditions such as a percentage rollout, specific tenants, users or email domains, countries, devices or a time window, combined with AND/OR. See [How targeting rules work](#how-targeting-rules-work).
+
+### How targeting rules work
+
+Your app passes a **context** describing who is asking, and the SDK checks the flag's rules against it:
+
+```js
+await client.isFeatureEnabled('new-checkout', { userId: 'u-42', tenantId: 'globex', country: 'BR' })
+```
+
+A flag is on for a context when its main switch is on, it's available in the SDK's environment, and its rules match. A flag with no rules is on for everyone.
+
+| Rule | Matches when |
+| --- | --- |
+| **User** | Every field you filled in matches: **Tenants** (`tenantId`), **User IDs** (`userId`), **User types** (`userType`), **Emails** (`email`, ignores case) and **Email domains** (the part of `email` after `@`; subdomains don't match). |
+| **Percentage** | The user falls in the first N% of buckets. Bucketing uses `userId`, or another context key you choose, such as `tenantId` to roll out per customer. The same user always gets the same answer, and raising the percentage only adds users. |
+| **Time** | `now` is after the start (inclusive) and before the end (exclusive), and, if set, the day of week and hour match in the rule's time zone. |
+| **Location** | `country` (and `region`, if set) is in the list, or *not* in it for a deny list. |
+| **Device** | `browser`, `os` and `version` are in their lists. *Mobile only* requires `mobile: true`. |
+
+If the context lacks a value a rule needs, for example no `tenantId` for a Tenants rule, that rule doesn't match.
+
+:::caution SDK support
+Targeting rules are applied by the **Node.js**, **Python** and **Go** SDKs. The Java, .NET and PHP SDKs and the browser and mobile SDKs currently check only the on/off switch and environments, so a flag with rules is on for everyone there. Support for the other server SDKs is next. For browser and mobile apps, evaluate the flag on your server and pass the result to the frontend.
+:::
 
 ## API keys
 
