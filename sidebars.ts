@@ -11,6 +11,14 @@ const sidebars: SidebarsConfig = {
       id: "getting-started",
     },
     {
+      type: "doc",
+      id: "concepts",
+    },
+    {
+      type: "doc",
+      id: "modeling-your-setup",
+    },
+    {
       type: "category",
       label: "Client SDKs",
       items: [
