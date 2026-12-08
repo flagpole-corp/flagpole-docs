@@ -95,7 +95,9 @@ Targeting rules are applied by the **Node.js**, **Python** and **Go** SDKs. The 
 
 ## API keys
 
-An API key connects your app to **one environment of one project**, for example `checkout-web` › `production`. It looks like `fp_live_…`. You'll find keys under **Projects › API keys** (one section per environment) or **Flags › Show API key**.
+An API key connects your app to **one environment of one project**, for example `checkout-web` › `production`. It looks like `fp_live_…`. You manage keys under **Projects › API keys** (one section per environment).
+
+A key is **shown once**, when it's created or rotated, so copy it then. Flagpole only stores a hash of it, and the cockpit shows it masked afterwards (`fp_live_••••1a2b`). Lost a key? Rotate it to get a new one.
 
 - Keep it in an environment variable or secret store, never in your repository.
 - A key only reads the flags of its own project and environment. A leaked development key can't read production.

@@ -22,7 +22,7 @@ Open **Projects › API keys** (the key icon on the project's row). In the **All
 
 1. Flagpole creates a key for every environment that doesn't have one yet. Environments that already have a key keep it.
 2. Choose how long the project-wide key keeps working: **24 hours**, **7 days** (default) or **30 days**. Until then, both keys work.
-3. Copy each new key from the dialog.
+3. Copy each new key from the dialog. This is the only time they're shown.
 
 ## 2. Point each app at its environment's key
 
