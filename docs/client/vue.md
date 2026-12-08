@@ -539,6 +539,10 @@ interface FlagpoleConfig {
 
 If `environments` is omitted, flags from all environments are loaded.
 
+:::info Environment API keys
+Each environment has its own API key, and **the key decides the environment**. This SDK reads the key's environment from the API and uses it instead of the `environments` option. It only matters for legacy project-wide keys, or for SDK versions without environment-key support. See [Concepts › API keys](../concepts#api-keys).
+:::
+
 ### Environment Variables
 
 Keep API keys out of source control by reading them from Vite's environment variables:

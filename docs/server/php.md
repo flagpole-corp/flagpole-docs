@@ -164,6 +164,10 @@ Route::get('/beta', BetaController::class)->middleware('feature:beta-access');
 
 ### Environments
 
+:::info Environment API keys
+Each environment has its own API key, and **the key decides the environment**. This SDK reads the key's environment from the API and uses it instead of the `environments` option. It only matters for legacy project-wide keys, or for SDK versions without environment-key support. See [Concepts › API keys](../concepts#api-keys).
+:::
+
 `environments` is a **filter** — it controls which flags are loaded and how
 `isEnabled` evaluates targeting. A flag with no environments always applies.
 

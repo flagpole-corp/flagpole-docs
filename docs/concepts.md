@@ -13,7 +13,7 @@ Organization            your company: team, roles, billing
 └── Project             an app, a service, or a customer tenant
     ├── Environments    development, staging, production, …
     ├── Feature flags   the switches your code checks
-    └── API keys        how your app connects to this project
+    └── API keys        one per environment: how your app connects
 ```
 
 ## Organization
@@ -46,15 +46,15 @@ Each project has its own feature flags, its own environments and its own API key
 
 Environments are the places a project's code runs. New projects start with `development`, `staging` and `production`. You can rename them, add your own (for example `sit1` or `qa`) and archive them from the **Projects** page.
 
-Each flag lists the environments it's available in, and each SDK says which environments it's running in:
+Each flag lists the environments it's available in. A flag with no environments set is available everywhere.
+
+**Each environment has its own API key, and the key decides the environment.** An app configured with the production key gets production's flags, whatever else it's configured with:
 
 ```js
-<FeatureFlagProvider apiKey={key} environments={['production']}>
+<FeatureFlagProvider apiKey={import.meta.env.VITE_FLAGPOLE_API_KEY}>
 ```
 
-The SDK then loads only the flags meant for those environments. A flag with no environments set is available everywhere.
-
-The same API key works in every environment. You don't need one key per environment.
+So you switch environments by switching keys, usually one environment variable per deployment.
 
 ## Feature flags
 
@@ -95,14 +95,25 @@ Targeting rules are applied by the **Node.js**, **Python** and **Go** SDKs. The 
 
 ## API keys
 
-An API key connects your app to **one project**. It looks like `fp_live_…` and is created with the project. You'll find it under **Projects › API keys** or **Flags › Show API key**.
+An API key connects your app to **one environment of one project**, for example `checkout-web` › `production`. It looks like `fp_live_…`. You'll find keys under **Projects › API keys** (one section per environment) or **Flags › Show API key**.
 
 - Keep it in an environment variable or secret store, never in your repository.
-- Each project's key only reads that project's flags.
+- A key only reads the flags of its own project and environment. A leaked development key can't read production.
+- Rotating one environment's key never touches the others.
+
+### Protected environments
+
+An environment can be marked **protected** (production is, by default). Only owners and admins can create, view, rotate or revoke the keys of a protected environment. Members manage the keys of every other environment themselves. Owners and admins change protection from **Projects › Environments**.
+
+### Project-wide keys (legacy)
+
+Keys created before environment keys existed are **project-wide**: they read every environment, production included. They keep working, and they're labeled **All environments (legacy)** in the API keys drawer.
+
+Replace them when you can. See [Moving to environment keys](moving-to-environment-keys). Only owners and admins can create a project-wide key.
 
 ### Rotating a key
 
-Rotate a key when it may have leaked, when someone with access leaves, or on a regular schedule. Owners and admins can do this from **Projects › API keys › Rotate key**.
+Rotate a key when it may have leaked, when someone with access leaves, or on a regular schedule. Anyone who can manage the key's environment can do this from **Projects › API keys › Rotate key**.
 
 1. **A new key is issued immediately.**
 2. **You choose when the old key stops working:** immediately, in 1 hour, 24 hours, 7 days or 30 days. Until then, **both keys work**, so you can roll the new key out to every app without downtime.
@@ -119,8 +130,11 @@ Every member of an organization has one role:
 | ---------------------------------------------- | :---: | :---: | :----: |
 | See all projects                               |  ✓    |  ✓    | Only projects they're added to |
 | Create and edit flags, toggle flags            |  ✓    |  ✓    |   ✓    |
-| Create projects and API keys                   |  ✓    |  ✓    |   ✓    |
-| Rotate, roll back, expire or revoke API keys   |  ✓    |  ✓    |        |
+| Create projects                                |  ✓    |  ✓    |   ✓    |
+| Create, view, rotate and revoke API keys of unprotected environments |  ✓    |  ✓    |   ✓    |
+| Create, view, rotate and revoke API keys of protected environments (e.g. production) |  ✓    |  ✓    |        |
+| Create project-wide (legacy) API keys          |  ✓    |  ✓    |        |
+| Protect or unprotect an environment            |  ✓    |  ✓    |        |
 | Invite people, change roles and project access |  ✓    |  ✓    |        |
 | Remove people from the organization            |  ✓    |       |        |
 

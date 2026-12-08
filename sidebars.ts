@@ -19,6 +19,10 @@ const sidebars: SidebarsConfig = {
       id: "modeling-your-setup",
     },
     {
+      type: "doc",
+      id: "moving-to-environment-keys",
+    },
+    {
       type: "category",
       label: "Client SDKs",
       items: [

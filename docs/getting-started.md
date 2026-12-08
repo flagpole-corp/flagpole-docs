@@ -11,10 +11,10 @@ This guide takes you from a new account to a working feature flag in your app.
 ## Core concepts in 30 seconds
 
 - **Organization**: your company. It holds your team, roles and billing.
-- **Project**: one app, service or customer tenant. It has its own flags and its own API key.
+- **Project**: one app, service or customer tenant. It has its own flags and one API key per environment.
 - **Environments**: where a project runs (`development`, `staging`, `production`, or your own).
 - **Feature flags**: named switches your code checks, with optional targeting rules.
-- **API key**: connects your app to one project. One key works in every environment.
+- **API key**: connects your app to one environment of one project. The key decides which environment's flags the app gets.
 
 Read [Concepts](concepts) for the details, and [Modeling your setup](modeling-your-setup) if you're unsure what a project should be. This matters especially for multi-tenant products.
 
@@ -22,7 +22,7 @@ Read [Concepts](concepts) for the details, and [Modeling your setup](modeling-yo
 
 After signing in, open **Onboarding** from the dashboard. It walks you through:
 
-1. Creating a project (its API key is created with it)
+1. Creating a project, with a development API key
 2. Checking its environments
 3. Creating your first flag
 4. Installing an SDK, with your key and flag already filled in. The page shows **Connected** once your app makes its first request.
@@ -36,11 +36,16 @@ After signing in, open **Onboarding** from the dashboard. It walks you through:
 2. Give it a name, like `checkout-web`.
 3. Every new project starts with `development`, `staging` and `production`. To change them, click the **Environments** icon on the project's row.
 
-### 2. Get the API key
+### 2. Get an API key
 
-Open **Flags**, select the project and click **Generate API Key** (or **Show API Key** if it already has one). You can also manage keys, including rotating them, from the key icon on the project's row in **Projects**.
+Each environment has its own key. Start with development:
 
-Store the key in an environment variable such as `FLAGPOLE_API_KEY`, and never commit it.
+- In **Flags**, select the project and click **Create Development key**, or
+- In **Projects**, click the key icon on the project's row and create a key in the **Development** section.
+
+Create staging and production keys the same way when you deploy there. Production is protected, so only owners and admins can create its key.
+
+Store each key in an environment variable such as `FLAGPOLE_API_KEY` in the matching deployment, and never commit it.
 
 ### 3. Create a flag
 
@@ -53,7 +58,7 @@ Install the SDK for your stack and ask for the flag by name. For example, in Rea
 ```jsx
 import { FeatureFlagProvider, useFeatureFlag } from '@flagpole/react'
 
-<FeatureFlagProvider apiKey={import.meta.env.VITE_FLAGPOLE_API_KEY} environments={['development']}>
+<FeatureFlagProvider apiKey={import.meta.env.VITE_FLAGPOLE_API_KEY}>
   <App />
 </FeatureFlagProvider>
 
@@ -68,7 +73,8 @@ Then turn the flag on in the dashboard. Connected apps pick up the change within
 
    - Check that the key starts with `fp_live_` and that the environment variable is set where the app runs.
    - The key may have been rotated or revoked. In **Projects › API keys**, check its status. An *Expired* or *Revoked* key no longer works.
-   - Keys belong to one project. Make sure you're using the key of the project that has the flag.
+   - Keys belong to one project and one environment. Make sure you're using the key of the right project and environment.
+   - A 403 *"environment … is archived"* means the key's environment was archived. Restore the environment or use another key.
 
 2. **Flag is always off**
 
